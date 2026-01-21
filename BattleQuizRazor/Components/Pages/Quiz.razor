@@ -1,0 +1,43 @@
+﻿@page "/quiz"
+@using BattleQuizRazor.Models
+@using BattleQuizRazor.Services
+@rendermode InteractiveServer
+@inject QuizService QuizService
+<h3>Quiz</h3>
+
+@if (QuizService.IsFinished)
+{
+    //Detta visas när quizet är klart
+    
+    <h4>Klar!</h4>
+    <p>Poäng: @QuizService.Score / @QuizService.Questions.Count</p>
+}
+else
+{
+    // Hämta aktuell fråga baserat på index
+    var question = QuizService.Questions[QuizService.CurrentQuestionIndex];
+    
+    <p><strong>@question.Text</strong></p>
+    
+    // Skapa en knapp för varje svarsalternativ
+    @foreach (var answer in question.Answers)
+    {
+        <button
+            style="display: block; margin: 5px;"
+            @onclick="() => AnswerClicked(answer)">
+            @answer.Text
+        </button>
+    }
+}
+
+@code {
+    
+    // Denna metod körs när använderen klickar på ett svar
+    void AnswerClicked(Answer answer)
+    {
+        // UI skickar ENDAST svaret
+        // Logiken ligger i servicen
+        QuizService.SubmitAnswer(answer);
+    }
+    
+}

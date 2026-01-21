@@ -1,10 +1,16 @@
 using BattleQuizRazor.Components;
+using BattleQuizRazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// AddSingleton betyder:
+// - Samma QuizService används över hela appen
+// - State (poäng, fråga) bevaras
+builder.Services.AddSingleton<QuizService>();
 
 var app = builder.Build();
 
