@@ -8,25 +8,59 @@
 @if (QuizService.IsFinished)
 {
     //Detta visas när quizet är klart
-    
     <h4>Klar!</h4>
     <p>Poäng: @QuizService.Score / @QuizService.Questions.Count</p>
+   @if (QuizService.WrongQuestions.Any())
+   {
+       <h5>Frågor du har svarat fel på!</h5>
+       <ul>
+           @foreach(var question in QuizService.WrongQuestions)
+           {
+               <li>
+                   <strong>@question.Text</strong><br />
+                   Rätt svar: @question.Answers.First(a => a.IsCorrect).Text<br />
+                   Info: @question.CorrectAnswerInfo
+               </li>
+           }
+       </ul>
+   }
+   <button @onclick="PracticeWrong">Öva fel frågor</button>
+   <button @onclick="Restart">Starta om</button>
 }
 else
 {
-    // Hämta aktuell fråga baserat på index
     var question = QuizService.Questions[QuizService.CurrentQuestionIndex];
     
     <p><strong>@question.Text</strong></p>
     
-    // Skapa en knapp för varje svarsalternativ
-    @foreach (var answer in question.Answers)
+    @if (QuizService.SelectedAnswer == null)
     {
-        <button
-            style="display: block; margin: 5px;"
-            @onclick="() => AnswerClicked(answer)">
-            @answer.Text
+        // Inget svar valt ännu -> visa knappar
+        @foreach (var answer in question.Answers)
+        {
+            <button
+                style="display: block; margin: 5px;"
+                @onclick="() => AnswerClicked(answer)">
+                @answer.Text
+            </button>
+        }
+    }
+    else
+    {
+        // svar valt -> visa feedback
+        if (QuizService.SelectedAnswer.IsCorrect)
+        {
+            <p style="color: green;">Rätt svar! @question.CorrectAnswerInfo</p>
+        }
+        else
+        {
+            <p style="color:red;">Fel svar! Rätt svar är: @question.Answers.First(a => a.IsCorrect).Text
+            </p>
+        }
+        <button @onclick="Next">
+            Nästa fråga ->
         </button>
+        
     }
 }
 
@@ -39,5 +73,22 @@ else
         // Logiken ligger i servicen
         QuizService.SubmitAnswer(answer);
     }
+    void Next()
+    {
+        QuizService.NextQuestion();
+        
+    }
     
+    void Restart()
+    {
+        QuizService.RestartQuiz();
+    }
+
+    void PracticeWrong()
+    {
+        QuizService.StartPracticeWrongQuestions();
+    }
+
+
+
 }
