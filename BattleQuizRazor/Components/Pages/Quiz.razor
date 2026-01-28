@@ -29,6 +29,13 @@
 }
 else
 {
+    if (!quizStarted)
+    {
+        <button @onclick="StartQuiz">
+            Starta Avancerad programmerings Quiz
+        </button>
+        return;
+    }
     var question = QuizService.Questions[QuizService.CurrentQuestionIndex];
     
     <p><strong>@question.Text</strong></p>
@@ -66,6 +73,8 @@ else
 
 @code {
     
+    bool quizStarted = false;
+    
     // Denna metod körs när använderen klickar på ett svar
     void AnswerClicked(Answer answer)
     {
@@ -87,6 +96,14 @@ else
     void PracticeWrong()
     {
         QuizService.StartPracticeWrongQuestions();
+    }
+
+    void StartQuiz()
+    {
+        quizStarted = true;
+        QuizService.RestartQuiz();
+        QuizService.ShuffleQuestions();
+        QuizService.ShuffleAllAnswers();
     }
 
 

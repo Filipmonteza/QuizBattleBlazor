@@ -230,7 +230,13 @@ public class QuizService
         var rnd = new Random();
         Questions = Questions.OrderBy(x => rnd.Next()).ToList();
     }
-    
-    
+
+    public void ShuffleAllAnswers()
+    {
+        foreach (var question in Questions)
+        {
+            question.ShuffleAnswers();
+        }
+    }
     
 }
